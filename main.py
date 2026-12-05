@@ -1,29 +1,20 @@
-'''
 from fastapi import FastAPI
+from pydantic import BaseModel
 
 app = FastAPI()
 
-@app.get("/")
-def read_root():
-    return {"message":"hello world"}'''
+class Item(BaseModel):
+    name: str
+    price: float
 
-'''
-from fastapi import FastAPI
+items = {}
 
-app = FastAPI()
+@app.post("/items/")
+async def create_item(item: Item):
+    item_id = len(items) + 1
+    items[item_id] = item
+    return {"id": item_id, "item": item}
 
-@app.post("/")
-def create_root(data: dict):
-    return {"received": data}'''
-
-from fastapi import FastAPI
-
-app = FastAPI()
-
-
-@app.get("/")
-def read_root():
-    return {"message": "hello world"}
-
-
-
+@app.get("/items/{item_id}")
+async def read_item(item_id: int):
+    return items.get(item_id, {"error": "Item not found"})
